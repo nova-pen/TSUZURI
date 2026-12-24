@@ -1,0 +1,97 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only; Copyright (C) 2026 Novapen. See LICENSE. -->
+<!doctype html><html lang="ja" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anima LoRA Trainer</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0c1017;color:#e7edf7;font:14px/1.6 system-ui,sans-serif;color-scheme:dark}main{max-width:1120px;padding:24px;margin:auto}header{margin-bottom:20px}header p,.hint{color:#9baac0;font-size:13px;margin:6px 0}section{background:#141c28;border:1px solid #29364b;border-radius:12px;padding:20px;margin:14px 0}h2{font-size:16px;margin:0 0 14px;color:#cbdcfb}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.wide{grid-column:1/-1}label{display:block;font-size:13px;color:#cad4e3}input:not([type=checkbox]),select{display:block;width:100%;background:#0b121d;color:#edf2fc;border:1px solid #35445b;border-radius:6px;padding:9px;margin-top:5px;font:inherit}input:focus,select:focus{outline:2px solid #579aff}input[type=checkbox]{accent-color:#73a6ff}.check{margin:12px 0}button{background:#25354c;color:#e7edf7;border:1px solid #455978;padding:10px 16px;border-radius:7px;cursor:pointer;font:inherit}.primary{background:#3178da;border-color:#5c9bf1;color:white}button:disabled{opacity:.5;cursor:default}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 system-ui;margin:12px 0 0}.estimate{background:#101a29;border-left:3px solid #73a6ff;padding:9px 12px;color:#bed8ff;font-size:13px;font-weight:600}small{display:block;color:#b3bfd0;font-size:12px}@media(max-width:650px){.grid{grid-template-columns:1fr}main{padding:12px}section{padding:14px}}
+.model-path{position:relative;display:block;margin-top:5px}.model-path input{margin-top:0;padding-right:44px}.model-path .model-choice{position:absolute;right:1px;top:1px;bottom:1px;width:34px;margin:0;padding:0;border:0;background:transparent;cursor:pointer}.model-choice option{background:#0b121d;color:#edf2fc}.model-choice[hidden],#modelSearchStatus:empty,#downloadStatus:empty{display:none}
+.language-bar{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}.language-bar select{width:auto;margin:0;padding:5px 8px}button{max-width:100%;white-space:normal}.grid>label{min-width:0}.grid>label[hidden]{display:none}.hint{color:#b3bfd0}
+:root{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+.display-setting{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%}
+.display-setting select{min-width:0;max-width:100%}
+:root:not([data-theme=light]) body{background:#0c1017;color:#e7edf7;color-scheme:dark}
+:root:not([data-theme=light]) #trainerApp{color:#e7edf7}
+:root:not([data-theme=light]) #trainerApp h2{color:#cbdcfb;opacity:1}
+:root:not([data-theme=light]) #trainerApp label{color:#cad4e3}
+:root:not([data-theme=light]) #trainerApp input:not([type=checkbox]),
+:root:not([data-theme=light]) #trainerApp select,
+:root:not([data-theme=light]) #trainerApp option{background-color:#0b121d;color:#edf2fc;-webkit-text-fill-color:#edf2fc;caret-color:#edf2fc;border-color:#35445b;color-scheme:dark}
+:root:not([data-theme=light]) #trainerApp .model-choice{background:transparent}
+:root:not([data-theme=light]) #trainerApp input::placeholder{color:#edf2fc;-webkit-text-fill-color:#edf2fc;opacity:.55}
+:root[data-theme=light] body{background:#fff;color:#000;color-scheme:light}
+:root[data-theme=light] #trainerApp{color:#000}
+:root[data-theme=light] #trainerApp section{background:#f7f7f7;border-color:#ccc}
+:root[data-theme=light] #trainerApp h2,
+:root[data-theme=light] #trainerApp label{color:#000;opacity:1}
+:root[data-theme=light] #trainerApp header p,
+:root[data-theme=light] #trainerApp .hint,
+:root[data-theme=light] #trainerApp small{color:#444}
+:root[data-theme=light] #trainerApp input:not([type=checkbox]),
+:root[data-theme=light] #trainerApp select,
+:root[data-theme=light] #trainerApp option{background-color:#e5e5e5;color:#000;-webkit-text-fill-color:#000;caret-color:#000;border-color:#888;color-scheme:light}
+:root[data-theme=light] #trainerApp input::placeholder{color:#000;-webkit-text-fill-color:#000;opacity:.55}
+:root[data-theme=light] #trainerApp button{background:#e8e8e8;color:#000;border-color:#999}
+:root[data-theme=light] #trainerApp button.primary{background:#3178da;color:#fff;border-color:#5c9bf1}
+:root[data-theme=light] #trainerApp .estimate{background:#ededed;border-color:#888;color:#222}
+:root[data-theme=light] #trainerApp input[type=checkbox]{accent-color:#555;color-scheme:light}
+:root[data-theme=light] #trainerApp input:focus,
+:root[data-theme=light] #trainerApp select:focus{outline-color:#666}
+.heading-help{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:14px}
+.heading-help h2{margin:0}
+.inline-help{max-width:100%;align-self:center}
+.inline-help summary{cursor:pointer}
+.inline-help[open]{flex-basis:100%}
+</style></head><body><main id="trainerApp"><div class="language-bar"><div class="display-setting"><label for="uiLanguage">Language</label><select id="uiLanguage"><option value="ja">日本語</option><option value="en">English</option></select></div>
+<div class="display-setting"><label for="uiTheme"><span data-i18n-ja="Theme color" data-i18n-en="Theme color">Theme color</span></label><select id="uiTheme"><option value="light" data-i18n-ja="ライトモード" data-i18n-en="Light mode" selected>ライトモード</option><option value="dark" data-i18n-ja="ダークモード" data-i18n-en="Dark mode">ダークモード</option></select></div><span id="languageStatus" role="status"></span></div>
+<header><p><span data-i18n-ja="保存先と設定を確認して「設定を反映」。最後に②の▶で学習を開始します。" data-i18n-en="Check the folders and settings, click Apply settings, then run cell ② to start training.">保存先と設定を確認して「設定を反映」。最後に②の▶で学習を開始します。</span></p><p id="saved" role="status"><span data-i18n-ja="設定は個人用Driveに自動保存。次回は⓪ → ①で復元します。" data-i18n-en="Settings are saved to your Drive and restored when you run ⓪ → ① next time.">設定は個人用Driveに自動保存。次回は⓪ → ①で復元します。</span></p></header>
+<section><h2><span data-i18n-ja="1. LoRAと保存先" data-i18n-en="1. LoRA &amp; folders">1. LoRAと保存先</span></h2><div class="grid">
+<label><span data-i18n-ja="LoRA名（project_name）" data-i18n-en="project_name">LoRA名（project_name）</span><input id="project_name" placeholder="my_lora"></label>
+<label><span data-i18n-ja="トリガーワード（複数なら A, B）" data-i18n-en="trigger words（Multiple: A, B）">トリガーワード（複数なら A, B）</span><input id="trigger_word" placeholder="A, B"></label>
+<label class="wide"><span data-i18n-ja="保存先（loras_storage_path）" data-i18n-en="loras_storage_path">保存先（loras_storage_path）</span><input id="loras_storage_path" value="/content/drive/MyDrive/loras_storage"></label></div>
+<div class="actions"><button id="createProject"><span data-i18n-ja="保存フォルダーを作成" data-i18n-en="Create folders">保存フォルダーを作成</span></button><button id="checkPaths"><span data-i18n-ja="保存先を確認" data-i18n-en="Check folders">保存先を確認</span></button><button id="scanImages"><span data-i18n-ja="画像を確認" data-i18n-en="Check images">画像を確認</span></button></div>
+<p class="hint"><span data-i18n-ja="Anima_Captionerでフォルダーの作成とタグ付けが済んでいれば、「保存フォルダーを作成」は不要です。「保存先を確認」→「画像を確認」の順に押してから、「2. モデル」に進んでください。" data-i18n-en="If you’ve already created the folders and tagged the images in Anima_Captioner, skip “Create folders”. Click “Check folders” → “Check images”, then go to “2. Models”.">Anima_Captionerでフォルダーの作成とタグ付けが済んでいれば、「保存フォルダーを作成」は不要です。「保存先を確認」→「画像を確認」の順に押してから、「2. モデル」に進んでください。</span></p>
+<pre id="paths" role="status"></pre><progress id="scanProgress" aria-label="画像を確認中" data-i18n-aria-ja="画像を確認中" data-i18n-aria-en="Checking images" hidden></progress><pre id="imageStatus" role="status"></pre></section>
+<section><div class="heading-help"><h2><span data-i18n-ja="2. モデル" data-i18n-en="2. Models">2. モデル</span></h2>
+<details class="inline-help"><summary><span data-i18n-ja="説明" data-i18n-en="Details">説明</span></summary>
+<p class="hint"><span data-i18n-ja="学習時は入力済みパスを優先し、空欄だけAnima公式から補います。「不足モデルを公式から取得」は公式モデルを準備し、入力済み欄も含めて3つのパスを反映します。CLIPはAnima用のQwen3です。" data-i18n-en="Training uses entered paths; blank fields use official Anima models. Download missing models fills all three paths, replacing existing entries. CLIP is Anima’s Qwen3 encoder.">学習時は入力済みパスを優先し、空欄だけAnima公式から補います。「不足モデルを公式から取得」は公式モデルを準備し、入力済み欄も含めて3つのパスを反映します。CLIPはAnima用のQwen3です。</span></p>
+</details></div>
+<div class="grid">
+<label class="wide"><span data-i18n-ja="Checkpoint（Anima互換モデル。学習時はDiTとして使用します）" data-i18n-en="Checkpoint（An Anima-compatible model, used as the DiT for training）">Checkpoint（Anima互換モデル。学習時はDiTとして使用します）</span><span class="model-path"><input id="Checkpoint" placeholder="/content/drive/MyDrive/models/model.safetensors"><select id="Checkpoint_choice" class="model-choice" aria-label="Checkpointの候補" data-i18n-aria-ja="Checkpointの候補" data-i18n-aria-en="Checkpoint candidates" hidden></select></span></label>
+<label>CLIP<span class="model-path"><input id="qwen3_path" placeholder="空欄なら公式から取得" data-i18n-placeholder-ja="空欄なら公式から取得" data-i18n-placeholder-en="Blank: official download"><select id="qwen3_path_choice" class="model-choice" aria-label="CLIPの候補" data-i18n-aria-ja="CLIPの候補" data-i18n-aria-en="CLIP candidates" hidden></select></span></label><label>VAE<span class="model-path"><input id="vae_path" placeholder="空欄なら公式から取得" data-i18n-placeholder-ja="空欄なら公式から取得" data-i18n-placeholder-en="Blank: official download"><select id="vae_path_choice" class="model-choice" aria-label="VAEの候補" data-i18n-aria-ja="VAEの候補" data-i18n-aria-en="VAE candidates" hidden></select></span></label></div>
+<div class="actions"><button id="autoModels"><span data-i18n-ja="検索して自動入力" data-i18n-en="Search &amp; fill">検索して自動入力</span></button><button id="downloadModels"><span data-i18n-ja="不足モデルを公式から取得" data-i18n-en="Download missing models">不足モデルを公式から取得</span></button><button id="downloadTemporaryModels"><span data-i18n-ja="不足モデルを公式から一時取得" data-i18n-en="Download missing models temporarily">不足モデルを公式から一時取得</span></button>
+<details class="inline-help"><summary><span data-i18n-ja="説明" data-i18n-en="Details">説明</span></summary>
+<p class="hint"><span data-i18n-ja="一時取得ではMyDriveにモデルを保存しません。ランタイムが削除されると再取得が必要です。タブを閉じるだけでは残る場合があります。" data-i18n-en="Temporary downloads keep models off MyDrive. Download them again after the runtime is deleted. Closing the tab alone may keep them available.">一時取得ではMyDriveにモデルを保存しません。ランタイムが削除されると再取得が必要です。タブを閉じるだけでは残る場合があります。</span></p>
+<p class="hint"><span data-i18n-ja="保存先とMyDrive直下のCheckpoint・CLIP・VAE内を検索します。候補が1つなら空欄へ自動入力。複数ならパス欄の▼から選べます。" data-i18n-en="Searches Checkpoint, CLIP and VAE under the storage folder and MyDrive. A single match fills an empty field; choose from ▼ for multiple matches.">保存先とMyDrive直下のCheckpoint・CLIP・VAE内を検索します。候補が1つなら空欄へ自動入力。複数ならパス欄の▼から選べます。</span></p>
+</details></div>
+<pre id="modelSearchStatus" role="status"></pre>
+<progress id="downloadProgress" aria-label="公式モデルを取得中" data-i18n-aria-ja="公式モデルを取得中" data-i18n-aria-en="Downloading official models" hidden></progress><pre id="downloadStatus" role="status"></pre></section>
+<section><div class="heading-help"><h2><span data-i18n-ja="3. 画像・学習回数・保存" data-i18n-en="3. Images, training length &amp; saving">3. 画像・学習回数・保存</span></h2>
+<details class="inline-help"><summary><span data-i18n-ja="説明" data-i18n-en="Details">説明</span></summary>
+<p class="hint"><span data-i18n-ja="元のdatasetは画像・txtの読み込み専用です。npzは別のランタイム内キャッシュフォルダーに生成し、終了時に削除します。" data-i18n-en="The original dataset is read-only. NPZ files are created in a separate runtime cache folder and removed when training ends.">元のdatasetは画像・txtの読み込み専用です。npzは別のランタイム内キャッシュフォルダーに生成し、終了時に削除します。</span></p>
+</details></div>
+<div class="grid">
+<label><span data-i18n-ja="画像サイズ（resolution）" data-i18n-en="resolution">画像サイズ（resolution）</span><select id="resolution">/*RESOLUTIONS*/</select></label>
+<label><span data-i18n-ja="先頭の固定タグ数（activation_tags）" data-i18n-en="activation_tags">先頭の固定タグ数（activation_tags）</span><input id="activation_tags" type="number" min="0" max="3" value="1"></label>
+<label class="wide check"><input id="shuffle_tags" type="checkbox"><span data-i18n-ja=" タグをシャッフルする（shuffle_tags）" data-i18n-en="shuffle_tags"> タグをシャッフルする</span></label>
+<p class="wide hint"><span data-i18n-ja="通常はオフ。オンにするとCLIPの出力キャッシュを使えず、毎ステップ計算するため遅くなります。" data-i18n-en="Usually leave off. Shuffling disables the CLIP output cache and computes CLIP every step, making training slower.">通常はオフ。オンにするとCLIPの出力キャッシュを使えず、毎ステップ計算するため遅くなります。</span></p>
+<label><span data-i18n-ja="繰り返し回数（repeats）" data-i18n-en="repeats">繰り返し回数（repeats）</span><input id="repeats" type="number" min="1" max="50" value="3"></label>
+<label><span data-i18n-ja="エポック数（epochs）" data-i18n-en="epochs">エポック数（epochs）</span><input id="epochs" type="number" min="1" max="10000" value="10"></label>
+<label><span data-i18n-ja="バッチサイズ（batch_size）" data-i18n-en="batch_size">バッチサイズ（batch_size）</span><input id="batch_size" type="number" min="1" max="16" value="1"></label>
+<label><span data-i18n-ja="保存間隔（エポック）（save_every_n_epochs）" data-i18n-en="save_every_n_epochs">保存間隔（エポック）（save_every_n_epochs）</span><input id="save_every_n_epochs" type="number" min="1" max="20" value="1"></label>
+<label><span data-i18n-ja="途中LoRAの保持数（keep_only_last_n_epochs）" data-i18n-en="keep_only_last_n_epochs">途中LoRAの保持数（keep_only_last_n_epochs）</span><input id="keep_only_last_n_epochs" type="number" min="1" max="50" value="10"></label>
+<label><span data-i18n-ja="画像枚数（試算専用）" data-i18n-en="Image count (estimate only)">画像枚数（試算専用）</span><input id="image_count" type="number" min="0" value="0"></label>
+<div class="wide estimate" id="estimate"><span data-i18n-ja="画像枚数を入力すると総stepsを試算します。" data-i18n-en="Enter an image count to estimate total training steps.">画像枚数を入力すると総stepsを試算します。</span></div></div></section>
+<section><h2>4. LoRA</h2><div class="grid">
+<label><span data-i18n-ja="LoRAの次元数（network_dim）" data-i18n-en="network_dim">LoRAの次元数（network_dim）</span><input id="network_dim" type="number" min="1" max="128" value="16"></label>
+<label><span data-i18n-ja="LoRAの係数（network_alpha）" data-i18n-en="network_alpha">LoRAの係数（network_alpha）</span><input id="network_alpha" type="number" min="1" max="128" value="8"></label>
+<label><span data-i18n-ja="DiT学習率（unet_lr）" data-i18n-en="unet_lr">DiT学習率（unet_lr）</span><input id="unet_lr" value="5e-5"></label>
+<label><span data-i18n-ja="学習率の変化（lr_scheduler）" data-i18n-en="lr_scheduler">学習率の変化（lr_scheduler）</span><select id="lr_scheduler">/*SCHEDULERS*/</select></label>
+<label id="lr_warmup_percent_field" hidden><span data-i18n-ja="ウォームアップ割合（%）（lr_warmup_percent）" data-i18n-en="lr_warmup_percent">ウォームアップ割合（%）</span><input id="lr_warmup_percent" type="number" min="0" max="100" step="0.1" value="5"><small><span data-i18n-ja="学習開始時に学習率を上げる区間の割合です。0で無効。" data-i18n-en="Fraction of training used to ramp up the learning rate. Set 0 to disable.">学習開始時に学習率を上げる区間の割合です。0で無効。</span></small></label>
+<label id="lr_scheduler_num_cycles_field" hidden><span data-i18n-ja="サイクル数（lr_scheduler_num_cycles）" data-i18n-en="lr_scheduler_num_cycles">サイクル数（lr_scheduler_num_cycles）</span><input id="lr_scheduler_num_cycles" type="number" min="1" max="100" step="1" value="3"></label>
+<label id="lr_scheduler_power_field" hidden><span data-i18n-ja="減衰指数（lr_scheduler_power）" data-i18n-en="lr_scheduler_power">減衰指数（lr_scheduler_power）</span><input id="lr_scheduler_power" type="number" min="0.1" max="100" step="0.1" value="3"></label>
+<label><span data-i18n-ja="計算精度（precision）" data-i18n-en="precision">計算精度（precision）</span><select id="precision"><option value="fp16" selected data-i18n-ja="fp16（混合精度）" data-i18n-en="mixed fp16">fp16（混合精度）</option><option value="bf16" data-i18n-ja="bf16（混合精度）" data-i18n-en="mixed bf16">bf16（混合精度）</option><option value="fp32" data-i18n-ja="fp32（混合精度なし）" data-i18n-en="fp32 (no mixed precision)">fp32（混合精度なし）</option><option value="full_fp16" data-i18n-ja="full fp16（実験的）" data-i18n-en="full fp16 (experimental)">full fp16（実験的）</option><option value="full_bf16" data-i18n-ja="full bf16（実験的）" data-i18n-en="full bf16 (experimental)">full bf16（実験的）</option></select><small id="precisionHint"></small><small><span data-i18n-ja="T4ではfp16（混合精度）が基本です。" data-i18n-en="For T4, use mixed fp16 as the standard choice.">T4ではfp16（混合精度）が基本です。</span></small></label>
+<label><span data-i18n-ja="最適化手法（optimizer）" data-i18n-en="optimizer">最適化手法（optimizer）</span><select id="optimizer"><option value="AdamW8bit" selected>AdamW8bit</option><option value="AdamW">AdamW</option><option value="PagedAdamW8bit">PagedAdamW8bit</option><option value="PagedAdamW32bit">PagedAdamW32bit</option><option value="Lion">Lion</option><option value="Lion8bit">Lion8bit</option><option value="SGDNesterov">SGDNesterov</option><option value="SGDNesterov8bit">SGDNesterov8bit</option><option value="Adafactor">Adafactor</option></select><small id="optimizerHint"></small></label>
+<label id="optimizer_momentum_field" hidden><span data-i18n-ja="モメンタム（momentum）" data-i18n-en="momentum">モメンタム（momentum）</span><input id="optimizer_momentum" type="number" min="0" max="1" step="any" value="0.9"><small><span data-i18n-ja="0より大きく1未満。SGD系だけに適用します。" data-i18n-en="Greater than 0 and less than 1. Used only by SGD variants.">0より大きく1未満。SGD系だけに適用します。</span></small></label>
+<label class="wide check"><input id="gradient_checkpointing" type="checkbox" checked><span data-i18n-ja=" 勾配チェックポイント（gradient_checkpointing）" data-i18n-en="gradient_checkpointing"> 勾配チェックポイント（gradient_checkpointing）</span></label>
+<p class="wide hint"><span data-i18n-ja="オンはVRAMを節約します。オフはVRAM使用量が増える代わりに速くなる場合があります。メモリ不足ならオンに戻してください。" data-i18n-en="On saves VRAM. Off uses more VRAM but may be faster. Turn it back on if you run out of memory.">オンはVRAMを節約します。オフはVRAM使用量が増える代わりに速くなる場合があります。メモリ不足ならオンに戻してください。</span></p>
+</div></section>
+<div class="actions"><button class="primary" id="apply"><span data-i18n-ja="設定を反映" data-i18n-en="Apply settings">設定を反映</span></button></div><pre id="status" role="status"><span data-i18n-ja="設定は未反映です。" data-i18n-en="Settings have not been applied.">設定は未反映です。</span></pre>
+</main><script>/*JS*/</script></body></html>

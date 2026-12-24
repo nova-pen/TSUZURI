@@ -1,0 +1,107 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only; Copyright (C) 2026 Novapen. See LICENSE. -->
+<!doctype html><html lang="ja" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anima Captioner</title><style>/*__CSS__*/</style></head><body>
+<main id="captionerApp"><div class="language-bar">
+<div class="display-setting"><label for="uiLanguage">Language</label><select id="uiLanguage"><option value="ja">日本語</option><option value="en">English</option></select></div>
+<div class="display-setting"><label for="uiTheme"><span data-i18n-ja="Theme color" data-i18n-en="Theme color">Theme color</span></label><select id="uiTheme"><option value="light" data-i18n-ja="ライトモード" data-i18n-en="Light mode" selected>ライトモード</option><option value="dark" data-i18n-ja="ダークモード" data-i18n-en="Dark mode">ダークモード</option></select></div>
+<button id="applyDisplay"><span data-i18n-ja="設定を反映" data-i18n-en="Apply settings">設定を反映</span></button><span id="displayStatus" role="status"></span>
+<span id="languageStatus" role="status"></span></div>
+<div id="activity" role="status" hidden><progress></progress><span id="activityText"><span data-i18n-ja="処理中…" data-i18n-en="Processing…">処理中…</span></span></div>
+<section>
+<h2><span data-i18n-ja="1. フォルダーとデータセットの読み込み" data-i18n-en="1. Load dataset">1. フォルダーとデータセットの読み込み</span></h2>
+<label for="projectName"><span data-i18n-ja="LoRA名（project_name）" data-i18n-en="project_name">LoRA名（project_name）</span></label><input id="projectName" type="text" placeholder="my_character">
+<div class="actions"><button id="createProject"><span data-i18n-ja="フォルダーを作成" data-i18n-en="Create folders">フォルダーを作成</span></button><button id="openProject"><span data-i18n-ja="既存のフォルダーを開く" data-i18n-en="Open existing folder">既存のフォルダーを開く</span></button>
+<details class="inline-help"><summary><span data-i18n-ja="説明" data-i18n-en="Details">説明</span></summary><p class="hint"><span data-i18n-ja="「フォルダーを作成」を押すと、loras_storage / Training / LoRA名 の中に dataset・output・logs を作成します。共通のCLIP・Checkpoint・VAEフォルダーも用意します。" data-i18n-en="Click Create folders to create dataset, output and logs under loras_storage/Training/&lt;LoRA name&gt;, plus shared CLIP, Checkpoint and VAE folders.">「フォルダーを作成」を押すと、loras_storage / Training / LoRA名 の中に dataset・output・logs を作成します。共通のCLIP・Checkpoint・VAEフォルダーも用意します。</span></p></details></div>
+<div id="projectConsole" role="status"></div>
+<div id="projectResult" class="project-result" hidden>
+<div class="project-recognized"><span class="project-check" aria-hidden="true">✓</span><span id="projectSuccess" role="status"></span></div>
+<details id="projectPaths"><summary><span data-i18n-ja="参照パス" data-i18n-en="Folder paths">参照パス</span></summary>
+<span data-i18n-ja="データセット" data-i18n-en="Dataset">データセット</span><code id="projectDataset"></code>
+<p id="projectLegacy" class="hint" hidden><span data-i18n-ja="既存の旧構成を使用しています。新規作成分はTraining内に保存します。" data-i18n-en="Using an existing legacy layout. New projects are stored under Training.">既存の旧構成を使用しています。新規作成分はTraining内に保存します。</span></p>
+</details></div>
+<div class="actions image-actions"><button id="scanImages"><span data-i18n-ja="画像を確認する" data-i18n-en="Check images">画像を確認する</span></button>
+<details class="inline-help"><summary><span data-i18n-ja="説明" data-i18n-en="Details">説明</span></summary><p class="hint"><span data-i18n-ja="datasetの画像と、画像と同名のtxtの有無を確認します。PNG / JPG / JPEG / WEBPに対応しています。" data-i18n-en="Checks images and matching txt files in dataset. Supports PNG / JPG / JPEG / WEBP.">datasetの画像と、画像と同名のtxtの有無を確認します。PNG / JPG / JPEG / WEBPに対応しています。</span></p></details></div><div id="scanConsole" role="status"></div>
+
+</section>
+<section>
+<h2><span data-i18n-ja="2. タグ付け" data-i18n-en="2. Tagging">2. タグ付け</span></h2>
+<div class="config">
+<div><label for="trigger"><span data-i18n-ja="トリガーワード（activation_tags）" data-i18n-en="activation_tags">トリガーワード（activation_tags）</span></label><input id="trigger" type="text" placeholder="A, B"><small><span data-i18n-ja="複数は半角カンマ＋スペース。空欄も可。" data-i18n-en="Separate with a comma and space. May be left blank.">複数は半角カンマ＋スペース。空欄も可。</span></small></div>
+</div>
+<details><summary><span data-i18n-ja="詳細設定" data-i18n-en="Advanced settings">詳細設定</span></summary>
+<label for="threshold"><span data-i18n-ja="一般タグしきい値（threshold・通常0.35）" data-i18n-en="threshold (default 0.35)">一般タグしきい値（threshold・通常0.35）</span></label><input id="threshold" type="number" min=".01" max=".99" step=".01" value=".35">
+<label for="character_threshold"><span data-i18n-ja="WDキャラクターしきい値（character_threshold・通常0.85）" data-i18n-en="WD character_threshold (default 0.85)">WDキャラクターしきい値（character_threshold・通常0.85）</span></label><input id="character_threshold" type="number" min=".01" max=".99" step=".01" value=".85">
+<small><span data-i18n-ja="キャラクターしきい値はWDのキャラクタータグだけに適用します。" data-i18n-en="The character threshold applies only to WD character tags.">キャラクターしきい値はWDのキャラクタータグだけに適用します。</span></small>
+<small><span data-i18n-ja="異なる意味のタグは自動で削らず、確認・編集に残します。" data-i18n-en="Conflicting tags remain for manual review.">異なる意味のタグは自動で削らず、確認・編集に残します。</span></small>
+<p class="hint"><span data-i18n-ja="実行するたびにWD EVA02 Largeで全画像を解析します。タグ・編集内容は自動保存しません。残したい内容はtxtへ保存してください。" data-i18n-en="WD EVA02 Large analyzes every image on each run. Tags and edits are not saved automatically. Save them to txt.">実行するたびにWD EVA02 Largeで全画像を解析します。タグ・編集内容は自動保存しません。残したい内容はtxtへ保存してください。</span></p>
+</details>
+<div class="actions"><button id="runTagger"><span data-i18n-ja="タグ付けを実行" data-i18n-en="Run tagging">タグ付けを実行</span></button><button id="loadCaptions" disabled><span data-i18n-ja="既存のtxtを読み込む（タグ付けをスキップ）" data-i18n-en="Load existing txt (skip tagging)">既存のtxtを読み込む（タグ付けをスキップ）</span></button><details class="inline-help"><summary><span data-i18n-ja="説明" data-i18n-en="Details">説明</span></summary><p class="hint"><span data-i18n-ja="1で画像と同名のtxtを確認すると、タグ付けせず3へ読み込めます。txtがない画像はスキップします。" data-i18n-en="After checking images in step 1, load matching txt files into step 3 without tagging. Images without txt are skipped.">1で画像と同名のtxtを確認すると、タグ付けせず3へ読み込めます。txtがない画像はスキップします。</span></p></details></div>
+<progress id="progress" max="1" value="0"></progress><div id="tagConsole" role="status"><span data-i18n-ja="初回はWD EVA02 Largeを取得します。" data-i18n-en="WD EVA02 Large is downloaded on the first run.">初回はWD EVA02 Largeを取得します。</span></div>
+<div id="tagNotice" role="status"></div>
+<details id="tagDetails" hidden><summary><span data-i18n-ja="詳細ログ" data-i18n-en="Detailed logs">詳細ログ</span></summary><div id="tagLog"></div></details>
+</section>
+<section id="reviewSection">
+<h2><span data-i18n-ja="3. 確認・編集・保存" data-i18n-en="3. Review, edit &amp; save">3. 確認・編集・保存</span></h2>
+<fieldset id="reviewControls" disabled>
+<div class="review-bar">
+<div class="group review-save">
+<button id="undo"><span aria-hidden="true">↶</span> <span data-i18n-ja="元に戻す" data-i18n-en="Undo">元に戻す</span></button>
+<span id="dirtyCount" aria-live="polite" aria-atomic="true"><span data-i18n-ja="未保存 0件" data-i18n-en="Unsaved: 0">未保存 0件</span></span>
+<button id="createCaptions"><span data-i18n-ja="txtを新規作成" data-i18n-en="Create new txt">txtを新規作成</span></button>
+<button id="saveCaptions"><svg class="save-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 1.75h8l2.25 2.5v9.5H2.75v-12zM5 1.75v4h6v-4M5 13.75v-5h6v5"/></svg><span data-i18n-ja="既存のtxtへ変更保存" data-i18n-en="Save to existing txt">既存のtxtへ変更保存</span></button>
+<button id="clearTags" type="button" class="clear-tags" aria-describedby="clearTagsHint"><span data-i18n-ja="タグをすべて削除" data-i18n-en="Clear all tags">タグをすべて削除</span></button>
+<details class="inline-help"><summary><span data-i18n-ja="説明" data-i18n-en="Details">説明</span></summary><p id="clearTagsHint" class="hint"><span data-i18n-ja="トリガーも含む全タグが対象です。txtへ保存する前なら「元に戻す」で復元できます。" data-i18n-en="Includes trigger tags. You can undo before saving to txt.">トリガーも含む全タグが対象です。txtへ保存する前なら「元に戻す」で復元できます。</span></p></details></div>
+</div>
+<div id="saveStatus" role="status"></div>
+<div class="batch">
+<div class="batch-header">
+<div class="batch-heading">
+<h3><span data-i18n-ja="編集" data-i18n-en="Edit tags">編集</span></h3>
+<div class="batch-scope" role="radiogroup" aria-label="対象" data-i18n-aria-ja="対象" data-i18n-aria-en="Target">
+<label><input type="radio" name="scope" value="selected" checked><span data-i18n-ja="チェックした画像" data-i18n-en="Checked images">チェックした画像</span></label>
+<label><input type="radio" name="scope" value="page"><span data-i18n-ja="表示中の画像（最大5枚）" data-i18n-en="Visible images (up to 5)">表示中の画像（最大5枚）</span></label>
+<label><input type="radio" name="scope" value="all"><span data-i18n-ja="全ページの画像" data-i18n-en="Images on all pages">全ページの画像</span></label>
+</div>
+</div>
+<div class="batch-tools">
+<button id="clearSelection"><span data-i18n-ja="選択解除" data-i18n-en="Clear selection">選択解除</span></button>
+<span id="selCount" aria-live="polite" aria-atomic="true"></span>
+<div class="review-navigation">
+<button id="prevPage" class="icon-btn" aria-label="← 前の5枚" data-i18n-aria-ja="← 前の5枚" data-i18n-aria-en="← Previous"><span aria-hidden="true">‹</span></button>
+<span id="pageCounter"><span data-i18n-ja="0枚" data-i18n-en="0 images">0枚</span></span>
+<button id="nextPage" class="icon-btn" aria-label="次の5枚 →" data-i18n-aria-ja="次の5枚 →" data-i18n-aria-en="Next →"><span aria-hidden="true">›</span></button>
+</div>
+</div>
+</div>
+<div class="batch-row">
+<div class="batch-field"><label for="batchAdd" class="add"><span data-i18n-ja="追加" data-i18n-en="Add">追加</span></label><textarea id="batchAdd" rows="1" wrap="soft" placeholder="black dress, long sleeves"></textarea></div>
+<div class="batch-field"><label for="batchRemove" class="remove"><span data-i18n-ja="削除" data-i18n-en="Remove">削除</span></label><textarea id="batchRemove" rows="1" wrap="soft" placeholder="watermark, signature"></textarea></div>
+<button id="applyBatch"><span data-i18n-ja="適用" data-i18n-en="Apply">適用</span></button>
+</div>
+<div class="actions"><label for="deleteMode"><span data-i18n-ja="削除方法" data-i18n-en="Removal mode">削除方法</span></label><select id="deleteMode"><option value="exact" selected data-i18n-ja="指定タグ" data-i18n-en="Exact tags only">指定タグ</option><option value="related" data-i18n-ja="関連タグ" data-i18n-en="Also remove related tags">関連タグ</option></select>
+<details class="inline-help"><summary><span data-i18n-ja="説明" data-i18n-en="Details">説明</span></summary><p class="hint"><span data-i18n-ja="関連タグはhair・eyesなどの単語から判定します。トリガーワードを削除するには、削除欄にそのタグ名を入力するか、タグの×を押してください。" data-i18n-en="Related tags are matched by words such as hair or eyes. To remove a trigger word, enter its name or click its ×.">関連タグはhair・eyesなどの単語から判定します。トリガーワードを削除するには、削除欄にそのタグ名を入力するか、タグの×を押してください。</span></p></details></div>
+<div id="batchStatus" role="status"></div>
+</div>
+<div class="review-legend">
+<div class="tag-legend" aria-label="タグ分類の見方" data-i18n-aria-ja="タグ分類の見方" data-i18n-aria-en="Tag categories">
+<span class="tag-legend-label"><span data-i18n-ja="タグ分類の見方" data-i18n-en="Tag categories">タグ分類の見方</span></span>
+<span class="tag tag-legend-item t" data-marker="trigger"><span class="k">T</span><span class="sep">：</span><span class="tag-name"><span data-i18n-ja="トリガー" data-i18n-en="Trigger">トリガー</span></span></span>
+<span class="tag tag-legend-item a" data-marker="appearance"><span class="k">A</span><span class="sep">：</span><span class="tag-name"><span data-i18n-ja="外見" data-i18n-en="Appearance">外見</span></span></span>
+<span class="tag tag-legend-item o" data-marker="outfit"><span class="k">O</span><span class="sep">：</span><span class="tag-name"><span data-i18n-ja="衣装" data-i18n-en="Outfit">衣装</span></span></span>
+<span class="tag tag-legend-item p" data-marker="pose"><span class="k">P</span><span class="sep">：</span><span class="tag-name"><span data-i18n-ja="動作" data-i18n-en="Pose">動作</span></span></span>
+<span class="tag tag-legend-item c" data-marker="composition"><span class="k">C</span><span class="sep">：</span><span class="tag-name"><span data-i18n-ja="構図" data-i18n-en="Composition">構図</span></span></span>
+<span class="tag tag-legend-item b" data-marker="background"><span class="k">B</span><span class="sep">：</span><span class="tag-name"><span data-i18n-ja="背景" data-i18n-en="Background">背景</span></span></span>
+<span class="tag tag-legend-item s" data-marker="style"><span class="k">S</span><span class="sep">：</span><span class="tag-name"><span data-i18n-ja="画風" data-i18n-en="Style">画風</span></span></span>
+<span class="tag tag-legend-item m" data-marker="meta"><span class="k">M</span><span class="sep">：</span><span class="tag-name"><span data-i18n-ja="その他" data-i18n-en="Other">その他</span></span></span>
+</div><p class="hint"><span data-i18n-ja="分類は表示上の目安です。txtには色や分類記号は追加されません。" data-i18n-en="Categories are display aids only. Colors and category codes are not written to txt.">分類は表示上の目安です。txtには色や分類記号は追加されません。</span></p>
+</div>
+<div class="cards" id="cards"></div><div id="editStatus" role="status"></div>
+
+</fieldset>
+</section>
+<dialog id="discardDialog" aria-labelledby="discardPrompt">
+<form method="dialog">
+<p id="discardPrompt" data-i18n-ja="未保存のタグがあります。編集を破棄して続けますか？" data-i18n-en="Discard unsaved tags and continue?">未保存のタグがあります。編集を破棄して続けますか？</p>
+<button value="cancel" autofocus data-i18n-ja="編集を続ける" data-i18n-en="Keep editing">編集を続ける</button>
+<button value="discard" data-i18n-ja="破棄して続ける" data-i18n-en="Discard and continue">破棄して続ける</button>
+</form></dialog>
+</main><script>/*__JS__*/</script></body></html>
